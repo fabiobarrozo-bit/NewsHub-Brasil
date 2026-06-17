@@ -1,0 +1,6 @@
+{
+  "name": "newshub-brasil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Notícias do Brasil em tempo real com IA — Vercel + Anthropic API"
+}

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NewsHub">
+<meta name="description" content="Notícias do Brasil em tempo real com IA">
+<title>NewsHub Brasil</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#060612;color:#e8eaf6;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(0,212,255,.25);border-radius:3px}
+input,button{font-family:inherit;-webkit-appearance:none}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(14px)}to{opacity:1;transform:none}}
+.skel{background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.04) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:5px}
+.cin{animation:fadeIn .3s ease both}
+.min{animation:modalIn .26s cubic-bezier(.22,1,.36,1) both}
+.wrap{max-width:1480px;margin:0 auto;padding:14px 16px}
+@media(min-width:1040px){.wrap{display:grid;grid-template-columns:1fr 285px;gap:16px}}
+.sidebar{display:none}
+@media(min-width:1040px){.sidebar{display:block}}
+.card{background:#0f0f2a;border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:13px 15px;cursor:pointer;position:relative;overflow:hidden;transition:all .2s;margin-bottom:9px}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent)}
+.card:hover,.card:active{background:#13133a;border-color:rgba(0,212,255,.2);transform:translateY(-1px)}
+.ibtn{width:28px;height:28px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:#14143a;color:#9fa8da;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:all .16s;flex-shrink:0}
+.ibtn:hover{border-color:rgba(0,212,255,.3);color:#00d4ff}
+.ibtn.pl{border-color:rgba(0,255,136,.4);color:#00ff88;background:#081a10}
+#install-banner{display:none;background:linear-gradient(135deg,#0a1a30,#0d2040);border:1px solid rgba(0,212,255,.3);border-radius:10px;padding:12px 16px;margin:12px 16px;align-items:center;gap:12px}
+</style>
+</head>
+<body>
+
+<!-- ──── APP (sem tela de chave — protegida no servidor) ──── -->
+<div id="app">
+
+  <div id="install-banner">
+    <span style="font-size:22px">📲</span>
+    <div style="flex:1"><div style="font-size:12px;font-weight:700;color:#e8eaf6">Instalar como app</div><div style="font-size:10px;color:#5c6bc0">Use o NewsHub na tela inicial do seu celular</div></div>
+    <button onclick="installPWA()" style="padding:7px 13px;border-radius:8px;border:1px solid rgba(0,212,255,.35);background:linear-gradient(135deg,#0a1428,#0c1a32);color:#00d4ff;font-size:11px;font-weight:700;cursor:pointer">Instalar</button>
+    <button onclick="document.getElementById('install-banner').style.display='none'" style="background:none;border:none;color:#5c6bc0;font-size:17px;cursor:pointer">✕</button>
+  </div>
+
+  <header style="background:linear-gradient(180deg,#080818,#0a0a1e);border-bottom:1px solid rgba(0,212,255,.2);box-shadow:0 4px 22px rgba(0,0,0,.8);padding:0 16px;position:sticky;top:0;z-index:100">
+    <div style="max-width:1480px;margin:0 auto;display:flex;align-items:center;gap:11px;height:58px">
+      <div style="display:flex;align-items:center;gap:9px;flex-shrink:0">
+        <div style="width:34px;height:34px;background:linear-gradient(135deg,#0a0a2e,#1a1a4e);border-radius:9px;border:1px solid rgba(0,212,255,.3);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#00d4ff;text-shadow:0 0 10px rgba(0,212,255,.6);box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)">N</div>
+        <div>
+          <div style="font-size:15px;font-weight:800;color:#e8eaf6;letter-spacing:-.5px;line-height:1">News<span style="color:#00d4ff">Hub</span></div>
+          <div style="font-size:7px;color:#5c6bc0;letter-spacing:2px;text-transform:uppercase;margin-top:1px">IA em Tempo Real</div>
+        </div>
+      </div>
+      <div style="flex:1;position:relative">
+        <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#5c6bc0;font-size:12px;pointer-events:none">🔍</span>
+        <input id="srch" oninput="doSearch(this.value)" placeholder="Buscar notícias..."
+          style="width:100%;max-width:340px;background:linear-gradient(180deg,#0a0a28,#0c0c30);border:1px solid rgba(0,212,255,.2);border-radius:18px;padding:7px 12px 7px 32px;color:#e8eaf6;font-size:12px;outline:none">
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:4px;background:#1a0008;border:1px solid rgba(255,51,102,.4);border-radius:14px;padding:3px 8px;font-size:8px;font-weight:700;color:#ff3366;letter-spacing:1px">
+          <span style="width:5px;height:5px;background:#ff3366;border-radius:50%;animation:pulse 1.5s infinite;display:inline-block"></span>AO VIVO
+        </div>
+        <div id="clk" style="font-size:11px;color:#9fa8da;background:#0d0d28;border:1px solid rgba(0,212,255,.1);border-radius:6px;padding:4px 8px;font-variant-numeric:tabular-nums;min-width:62px;text-align:center">--:--</div>
+      </div>
+    </div>
+  </header>
+
+  <nav id="tabs-nav" style="background:linear-gradient(180deg,#0a0a1e,#0c0c22);border-bottom:1px solid rgba(0,212,255,.1);padding:0 16px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none"></nav>
+
+  <div class="wrap" id="body-wrap">
+    <main id="main"></main>
+    <aside class="sidebar" id="sidebar"></aside>
+  </div>
+
+  <div id="modal-wrap"></div>
+  <div id="player-bar"></div>
+</div>
+
+<script>
+// ─── SERVICE WORKER ────────────────────────────────────────
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
+// ─── PWA INSTALL ───────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById("install-banner");
+  if (banner) banner.style.display = "flex";
+});
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById("install-banner").style.display = "none";
+  });
+}
+
+// ─── STATE ─────────────────────────────────────────────────
+let newsMap = {}, loadingSet = new Set(), errorMap = {};
+let activeTab = "all";
+let playId = null, playItem = null;
+const synth = window.speechSynthesis;
+let curUtt = null, progTimer = null, playStart = 0, playDur = 0;
+const speeds = [1, 1.25, 1.5, 0.75];
+let spdIdx = 0;
+
+// ─── TOPICS (mirror of api/news.js) ──────────────────────
+const TOPICS = [
+  {id:"destaques",label:"🔴 Destaques",color:"#ff3366"},
+  {id:"brasil",label:"🇧🇷 Brasil",color:"#00d4ff"},
+  {id:"tech",label:"💻 Tecnologia",color:"#8b5cf6"},
+  {id:"games",label:"🎮 Games",color:"#00ff88"},
+  {id:"ps5hack",label:"🔵 PS5 Jailbreak",color:"#3399ff"},
+  {id:"esportes",label:"⚽ Esportes",color:"#ffd700"},
+  {id:"vasco",label:"⚓ Vasco",color:"#c8c8c8"},
+  {id:"sergipe",label:"🌊 Sergipe",color:"#00c8b4"},
+  {id:"santana",label:"🏺 Santana do SF",color:"#00b87a"},
+  {id:"economia",label:"📈 Economia",color:"#ffd700"},
+  {id:"mundo",label:"🌍 Mundo",color:"#9fa8da"},
+];
+
+const SC={G1:"#ff6060",UOL:"#ff8040","CNN Brasil":"#ff5050",R7:"#5090ff","Twitter/X":"#1da1f2",IGN:"#ff4060",VGC:"#50c864",Reddit:"#ff6633","Wololo.net":"#00cccc",VGDB:"#ffc800","404 Media":"#0096c8","GE.com":"#ff8833","ESPN Brasil":"#ff4444","Lance!":"#00cc55",SuperVasco:"#c8c8c8",MeuVasco:"#b0b0b0",GBAtemp:"#64b4ff",GitHub:"#aaaaaa","@emsantanadosf":"#00c8b4","Sebrae SE":"#ffa000","G1 Sergipe":"#ff6060","Infonet SE":"#5080ff","Valor Econômico":"#ffd700",InfoMoney:"#ffaa00","The Verge":"#ff4060",TechCrunch:"#0a84ff"};
+function sc(s){if(!s)return"#00d4ff";for(const[k,v]of Object.entries(SC))if(s.toLowerCase().includes(k.toLowerCase()))return v;return"#00d4ff";}
+
+// ─── INIT ──────────────────────────────────────────────────
+function init(){
+  renderTabs();renderMain();renderSidebar();
+  setInterval(()=>{
+    const d=new Date();
+    document.getElementById("clk").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  },1000);
+  const url=new URLSearchParams(location.search);
+  if(url.get("tab")) setTab(url.get("tab"));
+  loadAll();
+}
+
+// ─── API CALL — agora via função serverless própria ────────
+// A chave NUNCA aparece aqui. O navegador só conversa com /api/news,
+// que roda no servidor da Vercel e injeta a chave de forma segura.
+async function fetchTopic(topicId){
+  const resp = await fetch("/api/news", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ topicId }),
+  });
+  const data = await resp.json();
+  if (!resp.ok || data.error) throw new Error(data.error || `Erro ${resp.status}`);
+  return data.items;
+}
+
+async function loadAll(){
+  newsMap={};errorMap={};
+  loadingSet=new Set(TOPICS.map(t=>t.id));
+  renderMain();renderSidebar();
+
+  for(let i=0;i<TOPICS.length;i++){
+    const t=TOPICS[i];
+    if(i>0)await new Promise(r=>setTimeout(r,1200));
+    try{newsMap[t.id]=await fetchTopic(t.id);}
+    catch(e){errorMap[t.id]=e.message||String(e);}
+    loadingSet.delete(t.id);
+    renderMain();renderSidebar();
+  }
+}
+
+// ─── TABS ──────────────────────────────────────────────────
+function renderTabs(){
+  const nav=document.getElementById("tabs-nav");
+  const tabs=[{id:"all",label:"📰 Todas"},...TOPICS];
+  nav.innerHTML=`<div style="display:flex;gap:3px;padding:5px 0">`+
+    tabs.map(t=>`<button onclick="setTab('${t.id}')" style="padding:6px 10px;border-radius:7px;border:1px solid ${activeTab===t.id?"rgba(0,212,255,.35)":"transparent"};background:${activeTab===t.id?"linear-gradient(135deg,#0a1a30,#0d1e3e)":"transparent"};color:${activeTab===t.id?"#00d4ff":"#5c6bc0"};font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:${activeTab===t.id?"0 0 12px rgba(0,212,255,.08)":"none"}">${t.label}</button>`
+    ).join("")+`</div>`;
+}
+
+function setTab(id){activeTab=id;renderTabs();renderMain();}
+
+// ─── RENDER ────────────────────────────────────────────────
+function cardHTML(item){
+  const col=sc(item.fonte);
+  return `<div class="card cin" onclick="openModal('${item.id}')">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <span style="font-size:8px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid ${col}55;color:${col};background:${col}18">${item.fonte}</span>
+      <span style="font-size:9px;color:#5c6bc0">${item.tempo}</span>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:#e8eaf6;line-height:1.45;margin-bottom:6px">${item.titulo}</div>
+    <div style="font-size:11px;color:#9fa8da;line-height:1.6;margin-bottom:9px">${item.resumo}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="display:flex;gap:4px;flex-wrap:wrap">${(item.tags||[]).slice(0,3).map(t=>`<span style="font-size:8px;color:#5c6bc0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:3px;padding:1px 5px">${t}</span>`).join("")}</div>
+      <div style="display:flex;gap:4px">
+        <button class="ibtn ${playId===item.id?"pl":""}" id="pb-${item.id}" onclick="event.stopPropagation();togglePlay('${item.id}')">${playId===item.id?"⏸":"🔊"}</button>
+        <button class="ibtn" onclick="event.stopPropagation();openModal('${item.id}')">↗</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function skelCard(){return`<div style="background:#0f0f2a;border:1px solid rgba(255,255,255,.06);border-radius:11px;padding:13px 15px;margin-bottom:9px"><div class="skel" style="height:9px;width:35%;margin-bottom:10px"></div><div class="skel" style="height:13px;width:90%;margin-bottom:6px"></div><div class="skel" style="height:13px;width:70%;margin-bottom:10px"></div><div class="skel" style="height:10px;width:95%;margin-bottom:4px"></div><div class="skel" style="height:10px;width:65%;margin-bottom:12px"></div><div style="display:flex;gap:5px"><div class="skel" style="height:17px;width:44px;border-radius:3px"></div><div class="skel" style="height:17px;width:52px;border-radius:3px"></div></div></div>`;}
+
+function secHTML(t){
+  const news=newsMap[t.id]||[];
+  const isL=loadingSet.has(t.id);
+  const err=errorMap[t.id];
+  let inner=err?`<div style="padding:11px 13px;background:rgba(255,51,102,.07);border:1px solid rgba(255,51,102,.2);border-radius:9px;font-size:11px;color:#ff8899;line-height:1.5">⚠️ ${err}</div>`
+    :isL&&!news.length?[0,1,2,3].map(skelCard).join("")
+    :!isL&&!news.length?`<div style="padding:14px;text-align:center;color:#5c6bc0;font-size:11px">Clique em "Atualizar".</div>`
+    :news.map(cardHTML).join("");
+  return`<div style="margin-bottom:22px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="width:3px;height:15px;border-radius:2px;background:${t.color};flex-shrink:0"></div><span style="font-size:12px;font-weight:700;color:#e8eaf6">${t.label}</span>${news.length?`<span style="font-size:9px;color:#5c6bc0;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.06);border-radius:4px;padding:1px 5px;margin-left:auto">${news.length}</span>`:""}</div>${inner}</div>`;
+}
+
+function renderMain(){
+  const main=document.getElementById("main");if(!main)return;
+  const busy=loadingSet.size>0;
+  const tot=Object.values(newsMap).flat().length;
+  const sv=(document.getElementById("srch")||{}).value||"";
+
+  const bar=`<div style="display:flex;align-items:center;gap:9px;margin-bottom:13px;flex-wrap:wrap">
+    <div style="font-size:11px;color:${busy?"#ffd700":"#00ff88"};display:flex;align-items:center;gap:5px">
+      ${busy?`<span style="display:inline-block;animation:spin 1s linear infinite">⟳</span> Buscando ${loadingSet.size}...`:`✓ ${tot} notícias`}
+    </div>
+    <button onclick="loadAll()" ${busy?"disabled":""} style="margin-left:auto;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;border:1px solid rgba(0,212,255,.3);background:linear-gradient(135deg,#0a1428,#0c1a32);color:#00d4ff;font-size:11px;font-weight:700;cursor:${busy?"not-allowed":"pointer"};opacity:${busy?.5:1}">
+      ${busy?`<span style="display:inline-block;animation:spin 1s linear infinite">⟳</span> ${loadingSet.size} restantes`:`⟳ Atualizar`}
+    </button>
+  </div>`;
+
+  if(sv.trim()){
+    const all=Object.values(newsMap).flat();
+    const fl=all.filter(n=>(n.titulo+n.resumo+(n.tags||[]).join(" ")).toLowerCase().includes(sv.toLowerCase()));
+    main.innerHTML=bar+`<div style="font-size:12px;font-weight:700;color:#9fa8da;margin-bottom:10px">🔍 ${fl.length} para "${sv}"</div>`+(fl.length?fl.map(cardHTML).join(""):`<div style="padding:18px;text-align:center;color:#5c6bc0;font-size:11px">Nenhum resultado.</div>`);
+    return;
+  }
+  const topics=activeTab==="all"?TOPICS:TOPICS.filter(t=>t.id===activeTab);
+  main.innerHTML=bar+topics.map(secHTML).join("");
+}
+
+function doSearch(){renderMain();}
+
+function renderSidebar(){
+  const sb=document.getElementById("sidebar");if(!sb)return;
+  const all=Object.values(newsMap).flat();
+  const top=all.slice(0,7);
+  const srcs=[...new Set(all.map(n=>n.fonte))].slice(0,15);
+  const W=(t,b)=>`<div style="background:linear-gradient(160deg,#0f0f2a,#0c0c24);border:1px solid rgba(255,255,255,.06);border-radius:11px;padding:12px;margin-bottom:12px"><div style="font-size:9px;font-weight:700;color:#5c6bc0;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:9px">${t}</div>${b}</div>`;
+  const trending=top.length?top.map((n,i)=>`<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)"><span style="font-size:13px;font-weight:900;min-width:16px;text-align:center;color:${i<3?"#ff6b35":"#5c6bc0"}">${i+1}</span><div><div style="font-size:10px;font-weight:600;color:#e8eaf6;line-height:1.3">${n.titulo.slice(0,55)}${n.titulo.length>55?"…":""}</div><div style="font-size:8px;color:#5c6bc0">${n.fonte}</div></div></div>`).join(""):
+    [0,1,2,3].map(()=>`<div class="skel" style="height:28px;margin-bottom:6px;border-radius:6px"></div>`).join("");
+  const fontes=srcs.length?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${srcs.map(s=>`<div style="background:#12123a;border:1px solid rgba(255,255,255,.07);border-radius:5px;padding:4px 3px;text-align:center;font-size:8px;font-weight:700;color:#9fa8da">${s.length>11?s.slice(0,11)+"…":s}</div>`).join("")}</div>`:
+    [0,1,2,3,4,5].map(()=>`<div class="skel" style="height:24px;border-radius:5px"></div>`).join("");
+  const status=TOPICS.map(t=>{const c=errorMap[t.id]?"#ff3366":loadingSet.has(t.id)?"#ffd700":(newsMap[t.id]||[]).length?"#00ff88":"#5c6bc0";const l=errorMap[t.id]?"Erro":loadingSet.has(t.id)?"Buscando":(newsMap[t.id]||[]).length?"Online":"—";return`<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04)"><span style="font-size:10px;color:#9fa8da">${t.label}</span><span style="font-size:8px;font-weight:700;color:${c};display:flex;align-items:center;gap:3px"><span style="width:5px;height:5px;border-radius:50%;background:${c};display:inline-block"></span>${l}</span></div>`;}).join("");
+  sb.innerHTML=W("🔥 Em Alta",trending)+W("📡 Fontes",fontes)+W("📶 Status",status);
+}
+
+// ─── MODAL ─────────────────────────────────────────────────
+function getAllN(){return Object.values(newsMap).flat();}
+function getItem(id){return getAllN().find(n=>n.id===id);}
+
+function openModal(id){
+  const item=getItem(id);if(!item)return;
+  const col=sc(item.fonte);
+  const paras=(item.corpo||item.resumo).split(/\n+/).filter(Boolean);
+  document.getElementById("modal-wrap").innerHTML=`
+    <div onclick="closeModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.87);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:14px">
+      <div class="min" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#0d0d26,#0a0a1e);border:1px solid rgba(0,212,255,.22);border-radius:16px;width:100%;max-width:740px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.95)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent)">
+          <span style="font-size:8px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid ${col}55;color:${col};background:${col}18">${item.fonte}</span>
+          <span style="font-size:10px;color:#5c6bc0">🕐 ${item.tempo}</span>
+          <div style="display:flex;gap:5px;margin-left:auto">
+            <button class="ibtn ${playId===id?"pl":""}" id="mpb-${id}" onclick="togglePlay('${id}')">${playId===id?"⏸":"🔊"}</button>
+            ${item.url?`<a href="${item.url}" target="_blank"><button class="ibtn" title="Abrir">🔗</button></a>`:""}
+            <button onclick="closeModal()" style="width:28px;height:28px;border-radius:6px;border:1px solid rgba(255,51,102,.3);background:rgba(255,51,102,.08);color:#ff3366;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">✕</button>
+          </div>
+        </div>
+        <div style="overflow-y:auto;flex:1;padding:15px 18px">
+          <div style="height:3px;border-radius:2px;margin-bottom:12px;background:linear-gradient(90deg,${col},transparent)"></div>
+          <h1 style="font-size:17px;font-weight:800;color:#e8eaf6;line-height:1.4;letter-spacing:-.3px;margin-bottom:10px">${item.titulo}</h1>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-size:9px;color:#5c6bc0">
+            <span>📡 ${item.fonte}</span><span style="color:rgba(255,255,255,.12)">•</span><span>🕐 ${item.tempo}</span>
+            ${(item.tags||[]).map(t=>`<span style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:3px;padding:1px 5px">${t}</span>`).join("")}
+          </div>
+          <div style="font-size:13px;color:#9fa8da;line-height:1.75;border-left:3px solid ${col}66;padding:10px 14px;background:${col}0a;border-radius:0 8px 8px 0;margin-bottom:14px">${item.resumo}</div>
+          <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);margin:0 0 13px"></div>
+          <div style="font-size:12px;color:#9fa8da;line-height:1.8">${paras.map(p=>`<p style="margin-bottom:11px">${p}</p>`).join("")}</div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:11px 13px;margin-top:13px">
+            <span style="font-size:20px">📰</span>
+            <div style="flex:1"><div style="font-size:11px;font-weight:700;color:#e8eaf6;margin-bottom:2px">Fonte: ${item.fonte}</div><div style="font-size:10px;color:#5c6bc0">Gerado pelo NewsHub Brasil via IA.</div></div>
+            ${item.url?`<a href="${item.url}" target="_blank" style="padding:7px 13px;border-radius:7px;border:1px solid ${col}44;background:${col}12;color:${col};font-size:10px;font-weight:700;text-decoration:none">Ler ↗</a>`:""}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function closeModal(){document.getElementById("modal-wrap").innerHTML="";}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+
+// ─── AUDIO ─────────────────────────────────────────────────
+function togglePlay(id){
+  const item=getItem(id);if(!item)return;
+  if(playId===id&&synth.speaking){synth.pause();playId=null;clearInterval(progTimer);updBtns();return;}
+  if(playId===id&&synth.paused){synth.resume();playId=id;startProg();updBtns();return;}
+  if(synth.speaking||synth.paused)synth.cancel();
+  clearInterval(progTimer);
+  const txt=`${item.titulo}. ${item.resumo}. ${item.corpo||""}`;
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang="pt-BR";u.rate=speeds[spdIdx];u.volume=0.92;
+  playDur=(txt.split(" ").length/(155*speeds[spdIdx]))*60;
+  playStart=Date.now();playId=id;playItem=item;curUtt=u;
+  u.onend=()=>{playId=null;clearInterval(progTimer);updBtns();renderPlayer();};
+  synth.speak(u);startProg();updBtns();renderPlayer();
+}
+
+function startProg(){
+  clearInterval(progTimer);
+  progTimer=setInterval(()=>{
+    const el=(Date.now()-playStart)/1000;
+    const pf=document.getElementById("pf");const pc=document.getElementById("pcur");
+    if(pf)pf.style.width=Math.min((el/playDur)*100,100)+"%";
+    if(pc)pc.textContent=fmtT(el);
+  },300);
+}
+
+function updBtns(){
+  document.querySelectorAll("[id^='pb-'],[id^='mpb-']").forEach(b=>{
+    const bid=b.id.replace(/^(pb-|mpb-)/,"");
+    const p=playId===bid;
+    b.textContent=p?"⏸":"🔊";
+    b.className="ibtn"+(p?" pl":"");
+  });
+}
+
+function fmtT(s){return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");}
+
+function cycleSpdFn(){
+  spdIdx=(spdIdx+1)%speeds.length;
+  const lbl=document.getElementById("spd-lbl");if(lbl)lbl.textContent=speeds[spdIdx]+"×";
+  if(playItem&&(synth.speaking||synth.paused)){synth.cancel();setTimeout(()=>togglePlay(playItem.id),80);}
+}
+
+function closePlayer(){synth.cancel();playId=null;playItem=null;clearInterval(progTimer);document.getElementById("player-bar").innerHTML="";updBtns();}
+
+function renderPlayer(){
+  const pb=document.getElementById("player-bar");if(!playItem){pb.innerHTML="";return;}
+  const col=sc(playItem.fonte);
+  pb.innerHTML=`<div style="position:fixed;bottom:0;left:0;right:0;background:linear-gradient(180deg,#0a0a24,#080818);border-top:1px solid rgba(0,212,255,.2);box-shadow:0 -4px 22px rgba(0,0,0,.85);padding:9px 16px;display:flex;align-items:center;gap:11px;flex-wrap:wrap;z-index:100;padding-bottom:calc(9px + env(safe-area-inset-bottom))">
+    <div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#e8eaf6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${playItem.titulo}</div><div style="font-size:9px;color:#5c6bc0;margin-top:1px">${playItem.fonte}</div></div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <button onclick="togglePlay('${playItem.id}')" style="width:38px;height:38px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;background:linear-gradient(135deg,#003890,#005ab0);border:1px solid rgba(0,212,255,.4);color:#00d4ff;box-shadow:0 3px 12px rgba(0,56,144,.4)">${playId===playItem.id?"⏸":"▶"}</button>
+      <span id="spd-lbl" onclick="cycleSpdFn()" style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:#00d4ff;cursor:pointer">${speeds[spdIdx]}×</span>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;gap:6px;min-width:140px;max-width:300px">
+      <span id="pcur" style="font-size:10px;color:#5c6bc0;min-width:26px;text-align:center;font-variant-numeric:tabular-nums">0:00</span>
+      <div style="flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:2px"><div id="pf" style="height:100%;width:0%;border-radius:2px;background:linear-gradient(90deg,${col},#8b5cf6);transition:width .3s"></div></div>
+      <span style="font-size:10px;color:#5c6bc0;min-width:26px;text-align:center">${fmtT(playDur)}</span>
+    </div>
+    <button onclick="closePlayer()" style="background:none;border:none;color:#5c6bc0;font-size:16px;cursor:pointer;padding:3px">✕</button>
+  </div>`;
+}
+
+// ─── START ─────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
